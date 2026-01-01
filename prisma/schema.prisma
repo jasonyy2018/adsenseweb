@@ -1,0 +1,73 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DeskSetup {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String
+  content     String   // MDX content
+  authorName  String
+  authorImage String?
+  imageUrl    String?
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  devices     SetupDevice[]
+}
+
+model Device {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  brand       String
+  category    String   // Monitor, Keyboard, Mouse, Desk, Chair, etc.
+  description String?
+  price       Float?
+  amazonUrl   String?
+  imageUrl    String?
+  rating      Float?
+  specs       String?  // JSON string for flexible specs
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  setups      SetupDevice[]
+}
+
+// Many-to-many relationship between setups and devices
+model SetupDevice {
+  id        String    @id @default(cuid())
+  setup     DeskSetup @relation(fields: [setupId], references: [id], onDelete: Cascade)
+  setupId   String
+  device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceId  String
+  note      String?   // Optional note about how device is used in setup
+
+  @@unique([setupId, deviceId])
+}
+
+model Category {
+  id    String @id @default(cuid())
+  slug  String @unique
+  name  String
+  icon  String? // SVG icon name
+}
+
+// Admin user for authentication
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // Hashed password
+  name      String
+  createdAt DateTime @default(now())
+}
